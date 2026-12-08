@@ -33,36 +33,36 @@ let currentLanguage = "zh";
 
 const languageButton = document.getElementById("language-toggle");
 
-languageButton.addEventListener("click", () => {
+if (languageButton) {
+    languageButton.addEventListener("click", () => {
 
-    currentLanguage = currentLanguage === "zh" ? "en" : "zh";
+        currentLanguage = currentLanguage === "zh" ? "en" : "zh";
 
-    document.querySelectorAll("[data-i18n]").forEach(element => {
+        document.querySelectorAll("[data-i18n]").forEach(element => {
 
-        const key = element.dataset.i18n;
+            const key = element.dataset.i18n;
 
-        if (translations[currentLanguage][key]) {
-            element.textContent = translations[currentLanguage][key];
+            if (translations[currentLanguage][key]) {
+                element.textContent = translations[currentLanguage][key];
+            }
+
+        });
+
+        languageButton.textContent =
+            currentLanguage === "zh" ? "EN / 中文" : "中文 / EN";
+
+        // Track language switching
+        if (typeof gtag === "function") {
+            gtag("event", "language_switch", {
+                language: currentLanguage
+            });
         }
 
+        document.documentElement.lang =
+            currentLanguage === "zh" ? "zh-Hant" : "en";
+
     });
-
-    languageButton.textContent =
-        currentLanguage === "zh" ? "EN / 中文" : "中文 / EN";
-        
-    // Track language switching
-    if (typeof gtag === "function") {
-
-        gtag("event", "language_switch", {
-            language: currentLanguage
-    });
-
 }
-
-    document.documentElement.lang =
-        currentLanguage === "zh" ? "zh-Hant" : "en";
-
-});
 
 
 /* =========================
@@ -84,15 +84,20 @@ document.querySelectorAll(".link-card").forEach(link => {
 
     link.addEventListener("click", () => {
 
-        const platform = link.dataset.platform;
+        const platform = link.dataset.platform || "unknown";
+        const linkUrl = link.href;
+        const linkText = link.innerText.trim();
 
         console.log("Platform clicked:", platform);
+        console.log("Link URL:", linkUrl);
 
-        // Google Analytics event
+        // Google Analytics 4 event
         if (typeof gtag === "function") {
 
             gtag("event", "social_link_click", {
-                platform: platform
+                platform: platform,
+                link_url: linkUrl,
+                link_text: linkText
             });
 
         }
